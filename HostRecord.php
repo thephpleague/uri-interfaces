@@ -57,6 +57,7 @@ final class HostRecord implements JsonSerializable
     private const REGEXP_NON_ASCII_PATTERN = '/[^\x20-\x7f]/';
     private const REGEXP_PART_UNRESERVED = 'A-Za-z\d_\-.~';
     private const REGEXP_CHARS_ENCODED = ',%[A-Fa-f0-9]{2},';
+    private const REGEXP_MALFORMED_ENCODING = ',%(?![A-Fa-f0-9]{2}),';
 
     /**
      * @see https://tools.ietf.org/html/rfc3986#section-3.2.2
@@ -389,6 +390,8 @@ final class HostRecord implements JsonSerializable
 
             return $cache(new self($host, HostType::Ipv6, HostFormat::Ascii));
         }
+
+        1 !== preg_match(self::REGEXP_MALFORMED_ENCODING, $host) || throw new SyntaxError('`'.$host.'` is an invalid domain name : the host contains a malformed percent-encoded sequence.');
 
         $domainName = self::normalized($host);
         $format = 1 === preg_match(self::REGEXP_NON_ASCII_PATTERN, $domainName)

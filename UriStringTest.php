@@ -746,6 +746,8 @@ final class UriStringTest extends TestCase
             'invalid port (2)' => ['//host:-892358/path?query#fragment'],
             'invalid port (3)' => ['//host:99999999999999999999/path?query#fragment'],
             'invalid host' => ['http://exam ple.com'],
+            'invalid host with a malformed percent-encoding (1)' => ['http://x%4%41/'],
+            'invalid host with a malformed percent-encoding (2)' => ['//b%4%418080/'],
             'invalid ipv6 host (1)' => ['scheme://[127.0.0.1]/path?query#fragment'],
             'invalid ipv6 host (2)' => ['scheme://]::1[/path?query#fragment'],
             'invalid ipv6 host (3)' => ['scheme://[::1|/path?query#fragment'],

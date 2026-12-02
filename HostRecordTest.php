@@ -119,4 +119,20 @@ final class HostRecordTest extends TestCase
             'isDomain' => false,
         ];
     }
+
+    #[Test]
+    #[DataProvider('provideHostsWithMalformedPercentEncoding')]
+    public function it_rejects_a_host_with_a_malformed_percent_encoding(string $host): void
+    {
+        self::assertFalse(HostRecord::isValid($host));
+        self::assertNull(HostRecord::parse($host));
+    }
+
+    public static function provideHostsWithMalformedPercentEncoding(): iterable
+    {
+        yield 'a percent sign followed by one hex digit and an encoded hex digit' => ['host' => 'x%4%41'];
+        yield 'the same sequence inside a domain label' => ['host' => 'b%4%41.example.com'];
+        yield 'a non-ASCII host with the same sequence' => ['host' => 'bé%4%41.com'];
+        yield 'a percent sign followed by an encoded hex pair' => ['host' => 'x%%341'];
+    }
 }
