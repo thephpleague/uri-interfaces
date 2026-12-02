@@ -80,7 +80,7 @@ final class Converter
     public static function fromFormData(string $separator = '&'): self
     {
         return self::new($separator)
-            ->withEncodingMap(['%20' => '+', '%2A' => '*']);
+            ->withEncodingMap(['%20' => '+', '%2A' => '*', '~' => '%7E']);
     }
 
     public static function fromEncodingType(int $encType): self

@@ -64,7 +64,7 @@ final class ConverterTest extends TestCase
         self::assertSame($encoded, $rfc1738->toPairs('tata%2A%3F%2F+_%2B=tata%2A%3F%2F+_%2B'));
 
         $formData = Converter::fromFormData();
-        self::assertSame(['%20' => '+', '%2A' => '*'], $formData->encodingMap());
+        self::assertSame(['%20' => '+', '%2A' => '*', '~' => '%7E'], $formData->encodingMap());
         self::assertSame('tata*%3F%2F+_%2B=tata*%3F%2F+_%2B', $formData->toValue($encoded));
         self::assertSame($encoded, $formData->toPairs('tata*%3F%2F+_%2B=tata*%3F%2F+_%2B'));
     }
