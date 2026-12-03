@@ -54,11 +54,7 @@ enum Error: int
 
     public static function filterByErrorBytes(int $errors): array
     {
-        if (0 === $errors) {
-            return [];
-        }
-
-        return array_values(
+        return 0 === $errors ? [] : array_values(
             array_filter(
                 self::cases(),
                 fn (self $error): bool => 0 !== ($error->value & $errors)
