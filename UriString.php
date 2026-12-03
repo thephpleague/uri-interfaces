@@ -712,6 +712,9 @@ final class UriString
             return null;
         }
 
+        // port = *DIGIT, FILTER_VALIDATE_INT would also accept a sign and surrounding whitespace
+        1 === preg_match('/^\d+$/D', $port) || throw new SyntaxError(sprintf('The port `%s` is invalid', $port));
+
         $filteredPort = ltrim($port, '0');
         if ('' === $filteredPort) {
             return 0;
