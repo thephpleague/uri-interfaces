@@ -195,7 +195,7 @@ final class Converter
         return match (null) {
             $host => null,
             default => '0x'.implode('', array_map(
-                fn ($value) => dechex((int) $value),
+                fn ($value) => str_pad(dechex((int) $value), 2, '0', STR_PAD_LEFT),
                 explode('.', $host)
             )),
         };
