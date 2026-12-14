@@ -37,7 +37,7 @@ final class Converter
 {
     private const REGEXP_IPV4_HOST = '/
         (?(DEFINE) # . is missing as it is used to separate labels
-            (?<hexadecimal>0x[[:xdigit:]]*)
+            (?<hexadecimal>0[xX][[:xdigit:]]*)
             (?<octal>0[0-7]*)
             (?<decimal>\d+)
             (?<ipv4_part>(?:(?&hexadecimal)|(?&octal)|(?&decimal))*)
@@ -45,9 +45,9 @@ final class Converter
         ^(?:(?&ipv4_part)\.){0,3}(?&ipv4_part)\.?$
     /x';
     private const REGEXP_IPV4_NUMBER_PER_BASE = [
-        '/^0x(?<number>[[:xdigit:]]*)$/' => 16,
+        '/^0[xX](?<number>[[:xdigit:]]*)$/' => 16,
         '/^0(?<number>[0-7]*)$/' => 8,
-        '/^(?<number>\d+)$/' => 10,
+        '/^(?<number>[1-9]\d*)$/' => 10,
     ];
 
     private const REGEXP_IPV4_CANONICAL = '/^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/';
@@ -260,8 +260,8 @@ final class Converter
         }
 
         $ipv4 = array_pop($numbers);
-        $max = $this->calculator->pow(256, 6 - count($numbers));
-        if ($this->calculator->compare($ipv4, $max) > 0) {
+        $max = $this->calculator->pow(256, 4 - count($numbers));
+        if ($this->calculator->compare($ipv4, $max) >= 0) {
             return null;
         }
 

@@ -21,6 +21,7 @@ use function bcmul;
 use function bcpow;
 use function bcsub;
 use function str_split;
+use function strtolower;
 
 final class BCMathCalculator implements Calculator
 {
@@ -41,7 +42,7 @@ final class BCMathCalculator implements Calculator
 
         $base = (string) $base;
         $decimal = '0';
-        foreach (str_split($value) as $char) {
+        foreach (str_split(strtolower($value)) as $char) {
             $decimal = bcadd($this->multiply($decimal, $base), self::CONVERSION_TABLE[$char], self::SCALE);
         }
 

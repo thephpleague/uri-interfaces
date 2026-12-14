@@ -98,7 +98,16 @@ final class ConverterTest extends TestCase
             'leading zero on last label' => ['1.2.3.04', '1.2.3.4'],
             'zero padded label' => ['127.000.000.001', '127.0.0.1'],
             'trailing dot' => ['127.0.0.1.', '127.0.0.1'],
-            'last label above 255 is not canonical' => ['1.2.3.256', '1.2.4.0'],
+            'last label above 255' => ['1.2.3.256', null],
+            'last label of three fills two bytes' => ['1.2.65535', '1.2.255.255'],
+            'last label of three above two bytes' => ['1.2.65536', null],
+            'last label of two fills three bytes' => ['127.16777215', '127.255.255.255'],
+            'last label of two above three bytes' => ['127.16777216', null],
+            'last label with the maximum number' => ['10.4294967295', null],
+            'invalid octal label' => ['08.0.0.1', null],
+            'octal number above the maximum' => ['0777777777777', null],
+            'uppercase hexadecimal prefix' => ['0X7F.1', '127.0.0.1'],
+            'uppercase hexadecimal digits' => ['0xAB.0xCD.0xEF.1', '171.205.239.1'],
             'too many labels' => ['1.2.3.4.5', null],
         ];
     }
