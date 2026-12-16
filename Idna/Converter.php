@@ -40,6 +40,16 @@ final class Converter
     private const REGEXP_CHARS_ENCODED = ',%[A-Fa-f0-9]{2},';
     private const REGEXP_PART_UNRESERVED = 'A-Za-z\d_\-.~';
 
+    /** Errors ignored by the WHATWG "domain to ASCII" algorithm when CheckHyphens and VerifyDnsLength are false. */
+    private const WHATWG_IGNORED_ERRORS = [
+        Error::EMPTY_LABEL,
+        Error::LABEL_TOO_LONG,
+        Error::DOMAIN_NAME_TOO_LONG,
+        Error::LEADING_HYPHEN,
+        Error::TRAILING_HYPHEN,
+        Error::HYPHEN_3_4,
+    ];
+
     /**
      * General registered name regular expression.
      *
@@ -115,6 +125,65 @@ final class Converter
             'result' => strtolower($domain),
             'isTransitionalDifferent' => false,
             'errors' => self::validateDomainAndLabelLength($domain) | $error,
+        ]);
+    }
+
+    /**
+     * Converts the input to its IDNA ASCII form using the WHATWG URL "domain to ASCII" algorithm.
+     *
+     * Unlike Converter::toAscii(), the algorithm:
+     * - always applies UTS #46 processing, so ASCII "xn--" labels are validated too;
+     * - uses non-transitional processing with CheckBidi and CheckJoiners;
+     * - with ValidationMode::Lenient, sets UseSTD3ASCIIRules, CheckHyphens and VerifyDnsLength to false,
+     *   so "_", "{" or a 70 bytes label are accepted;
+     * - reports an error if the result is the empty string.
+     *
+     * The domain is expected to be percent-decoded already. Forbidden domain code points are
+     * not checked, as the WHATWG host parser does it after this step.
+     *
+     * @see https://url.spec.whatwg.org/#concept-domain-to-ascii
+     */
+    public static function domainToAscii(BackedEnum|Stringable|string $domain, ValidationMode $mode = ValidationMode::Lenient): Result
+    {
+        if ($domain instanceof BackedEnum) {
+            $domain = (string) $domain->value;
+        }
+
+        $domain = (string) $domain;
+        if ('' === $domain) {
+            return Result::fromIntl(['result' => '', 'isTransitionalDifferent' => false, 'errors' => Error::EMPTY_LABEL->value]);
+        }
+
+        $result = strtolower($domain);
+        if (ValidationMode::Strict !== $mode && 1 !== preg_match('/[^\x00-\x7F]/', $domain) && 1 !== preg_match('/(^|\.)xn--/', $result)) {
+            return Result::fromIntl(['result' => $result, 'isTransitionalDifferent' => false, 'errors' => Error::NONE->value]);
+        }
+
+        FeatureDetection::supportsIdn();
+
+        $options = Option::new()
+            ->nonTransitionalToAscii()
+            ->checkBidi()
+            ->checkContextJ()
+            ->when(ValidationMode::Strict === $mode, fn (Option $options) => $options->useSTD3Rules());
+
+        idn_to_ascii($domain, $options->toBytes(), INTL_IDNA_VARIANT_UTS46, $idnaInfo);
+        $errors = $idnaInfo['errors'] ?? Error::DISALLOWED->value;
+        if (ValidationMode::Strict !== $mode) {
+            foreach (self::WHATWG_IGNORED_ERRORS as $ignored) {
+                $errors &= ~$ignored->value;
+            }
+        }
+
+        $result = $idnaInfo['result'] ?? $result;
+        if ('' === $result) {
+            $errors |= Error::EMPTY_LABEL->value;
+        }
+
+        return Result::fromIntl([
+            'result' => $result,
+            'isTransitionalDifferent' => $idnaInfo['isTransitionalDifferent'] ?? false,
+            'errors' => $errors,
         ]);
     }
 

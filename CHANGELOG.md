@@ -2,6 +2,26 @@
 
 All Notable changes to `League\Uri\Interfaces` will be documented in this file
 
+## [Next](https://github.com/thephpleague/uri-interfaces/compare/7.10.1...master) - TBD
+
+### Added
+
+- `Converter::domainToAscii` implements the WHATWG URL "domain to ASCII" algorithm
+- `Idna\ValidationMode` enum to select the lenient or strict validation of `Converter::domainToAscii`
+- `Idna\Option` implements the Conditionable interface
+
+### Fixed
+
+- None
+
+### Deprecated
+
+- None
+
+### Removed
+
+- None
+
 ## [7.10.1](https://github.com/thephpleague/uri-interfaces/compare/7.10.0...7.10.1) - 2026-11-28
 
 ### Added

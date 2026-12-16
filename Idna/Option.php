@@ -13,13 +13,16 @@ declare(strict_types=1);
 
 namespace League\Uri\Idna;
 
+use League\Uri\Contracts\Conditionable;
 use ReflectionClass;
 use ReflectionClassConstant;
+
+use function is_bool;
 
 /**
  * @see https://unicode-org.github.io/icu-docs/apidoc/released/icu4c/uidna_8h.html
  */
-final class Option
+final class Option implements Conditionable
 {
     private const DEFAULT                    = 0;
     private const ALLOW_UNASSIGNED           = 1;
@@ -175,5 +178,18 @@ final class Option
             $option instanceof self => self::new($this->value & ~$option->value),
             default => self::new($this->value & ~$option),
         };
+    }
+
+    public function when(callable|bool $condition, callable $onSuccess, ?callable $onFail = null): static
+    {
+        if (!is_bool($condition)) {
+            $condition = $condition($this);
+        }
+
+        return match (true) {
+            $condition => $onSuccess($this),
+            null !== $onFail => $onFail($this),
+            default => $this,
+        } ?? $this;
     }
 }

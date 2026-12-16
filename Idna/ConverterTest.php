@@ -40,6 +40,42 @@ final class ConverterTest extends TestCase
         ];
     }
 
+    #[DataProvider('domainToAsciiProvider')]
+    public function testDomainToAscii(string $domain, ValidationMode $mode, ?string $expected): void
+    {
+        $result = Converter::domainToAscii($domain, $mode);
+        if (null === $expected) {
+            self::assertTrue($result->hasErrors());
+
+            return;
+        }
+
+        self::assertFalse($result->hasErrors());
+        self::assertSame($expected, $result->domain());
+    }
+
+    /**
+     * @return iterable<string, array{0:string, 1:ValidationMode, 2:?string}>
+     */
+    public static function domainToAsciiProvider(): iterable
+    {
+        yield 'ascii domain is lowercased' => ['ExAmPle.COM', ValidationMode::Lenient, 'example.com'];
+        yield 'unicode domain' => ['bébé.be', ValidationMode::Lenient, 'xn--bb-bjab.be'];
+        yield 'valid punycode label' => ['xn--bb-bjab.be', ValidationMode::Lenient, 'xn--bb-bjab.be'];
+        yield 'invalid punycode label' => ['xn--zz', ValidationMode::Lenient, null];
+        yield 'empty domain' => ['', ValidationMode::Lenient, null];
+        yield 'invalid UTF-8' => ["a\xff", ValidationMode::Lenient, null];
+        yield 'empty label is allowed' => ['a..b', ValidationMode::Lenient, 'a..b'];
+        yield 'leading hyphen is allowed' => ['-a.com', ValidationMode::Lenient, '-a.com'];
+        yield 'long label is allowed' => [str_repeat('a', 70).'.com', ValidationMode::Lenient, str_repeat('a', 70).'.com'];
+        yield 'non STD3 code points are allowed' => ['a_b{c}.com', ValidationMode::Lenient, 'a_b{c}.com'];
+        yield 'strict: empty label is rejected' => ['a..b', ValidationMode::Strict, null];
+        yield 'strict: leading hyphen is rejected' => ['-a.com', ValidationMode::Strict, null];
+        yield 'strict: long label is rejected' => [str_repeat('a', 70).'.com', ValidationMode::Strict, null];
+        yield 'strict: non STD3 code points are rejected' => ['a_b.com', ValidationMode::Strict, null];
+        yield 'strict: valid domain' => ['Bébé.BE', ValidationMode::Strict, 'xn--bb-bjab.be'];
+    }
+
     public function testToUnicodeThrowsException(): void
     {
         self::assertNotEmpty(Converter::toUnicode('xn--a-ecp.ru')->errors());
